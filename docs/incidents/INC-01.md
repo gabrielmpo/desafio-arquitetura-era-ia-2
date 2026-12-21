@@ -93,9 +93,9 @@ O schema em `app/assistant/db.py`, linhas 31-44, confirma que `answer_cache` e `
 
 A busca em `app/assistant/retrieval.py` (linhas 8-11) filtra `WHERE tenant_id = %s`. O suporte estava certo nesse ponto; a causa está no cache.
 
-## ADR planejado
+## ADR da correção
 
-`docs/adr/0001-chave-e-politica-do-cache-de-respostas.md`
+[0001. Isolar o cache de respostas por empresa e não reaproveitar resposta pessoal](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
 
 ## Itens da suíte
 

@@ -70,9 +70,9 @@ def employee_block(employee: dict) -> str:
 
 O suporte precisa ver o que o assistente recebeu em investigação; o DPO precisa que CPF e salário não fiquem no Jaeger. As duas coisas pedem captura condicionada ao ambiente e redação antes de exportar.
 
-## ADR planejado
+## ADR da correção
 
-`docs/adr/0005-politica-de-telemetria-captura-e-redacao.md`
+[0005. Capturar conteúdo só em development e redigir CPF e salário](../adr/0005-politica-de-telemetria-captura-e-redacao.md)
 
 ## Itens da suíte
 

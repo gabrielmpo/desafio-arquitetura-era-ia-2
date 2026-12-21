@@ -81,9 +81,9 @@ O `DELETE FROM chunks` nas linhas 93-94 só roda para documento que ainda está 
 
 `app/assistant/main.py`, linhas 87-88, grava a resposta e não há invalidação em `publish_document` nem em `revoke_document` (`main.py`, linhas 104-122).
 
-## ADR planejado
+## ADR da correção
 
-`docs/adr/0002-invalidacao-de-derivados-quando-a-base-muda.md`
+[0002. Invalidar índice e caches quando a base de documentos muda](../adr/0002-invalidacao-de-derivados-quando-a-base-muda.md)
 
 ## Itens da suíte
 

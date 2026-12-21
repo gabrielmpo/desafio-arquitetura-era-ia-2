@@ -60,9 +60,9 @@ A resposta depende do colaborador autenticado, mas o cache trata a pergunta como
 
 Uma resposta pessoal é verdadeira só para quem perguntou, e só enquanto o `hr-fake` não mudar. O cache atual não distingue esse caso.
 
-## ADR planejado
+## ADR da correção
 
-`docs/adr/0001-chave-e-politica-do-cache-de-respostas.md`
+[0001. Isolar o cache de respostas por empresa e não reaproveitar resposta pessoal](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
 
 ## Itens da suíte
 
