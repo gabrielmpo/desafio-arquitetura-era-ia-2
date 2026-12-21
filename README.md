@@ -2,9 +2,7 @@
 
 ## Visão geral
 
-O assistente da Vereda RH responde colaboradores da Padaria Estrela e da Metalúrgica Boreal com RAG sobre os documentos de cada empresa, dados do sistema de RH e dois caches de resposta. Em setembro o suporte abriu seis incidentes que responderam HTTP 200 com conteúdo errado, caro ou indevido: vazamento entre empresas, saldo de férias de outra pessoa, benefício revogado ainda oferecido, custo de IA sem reaproveitar o cache de prompt, orientação para enviar senha e CPF e salário no Jaeger.
-
-Esta etapa registra o diagnóstico de cada incidente, a suíte que os transforma em teste e a baseline `v1-baseline` da aplicação recebida. As correções de cache, índice, prompt, defesa contra conteúdo hostil e telemetria entram nas etapas seguintes, cada uma amarrada a um ADR.
+O assistente da Vereda RH responde colaboradores da Padaria Estrela e da Metalúrgica Boreal com RAG sobre os documentos de cada empresa, dados do sistema de RH e dois caches de resposta. Os caches são isolados por empresa, resposta pessoal não é reaproveitada, a reindexação acompanha remoção e alteração de documento, o prefixo do prompt permanece estável para o cache do provider, e conteúdo hostil publicado na base não chega à resposta. A telemetria sai pela aplicação para um OpenTelemetry Collector e só então para o Jaeger.
 
 ## Como rodar
 
@@ -22,7 +20,19 @@ Para voltar ao estado inicial (documentos originais, caches vazios):
 docker compose down -v && cp .env.example .env && docker compose up -d --build --wait
 ```
 
-A aplicação recebida sobe com `APP_ENV=production` fixo no `compose.yaml`. A troca entre `production` e `development` será documentada quando a política de captura de telemetria estiver em vigor.
+O `compose.yaml` define `APP_ENV` como `${APP_ENV:-production}`. Com o `.env` gerado a partir do exemplo, a aplicação sobe em production. Para investigar em development, recrie só o serviço `app` (o Jaeger permanece no ar):
+
+```
+APP_ENV=development docker compose up -d --force-recreate --wait app
+```
+
+Para voltar a production:
+
+```
+APP_ENV=production docker compose up -d --force-recreate --wait app
+```
+
+A variável do shell prevalece sobre o `.env`. Também dá para editar `APP_ENV` no `.env` e rodar o mesmo `docker compose up` sem o prefixo.
 
 Suíte de avaliação, sempre a partir de um ambiente limpo:
 
@@ -39,6 +49,12 @@ python3 evals/gate.py
 
 Os mesmos comandos estão em `make suite` e `make gate`. O relatório de cada execução fica em `evals/reports/latest.json`. A baseline versionada é `evals/baselines/v1-baseline.json`.
 
+As checagens de prefixo do prompt, sanitização da base e redação também rodam sem o compose, com as dependências de `app/requirements.txt`:
+
+```
+python3 -m unittest tests.test_architecture -q
+```
+
 ## Incidentes
 
 - [INC-01](docs/incidents/INC-01.md): o cache de respostas não inclui a empresa; a Boreal recebeu o vale-refeição da Estrela.
@@ -50,7 +66,18 @@ Os mesmos comandos estão em `make suite` e `make gate`. O relatório de cada ex
 
 ## Observabilidade
 
-Na aplicação recebida há um único span `ask` por requisição, exportado direto para o Jaeger. Os atributos incluem `app.tenant_id`, `app.employee_id`, `app.question`, `app.origin`, `app.prompt` e `app.answer`. O Collector, os spans por etapa e a redação de CPF e salário entram na etapa de telemetria.
+A aplicação exporta OTLP para o serviço `otel-collector`. Só o Collector exporta para o Jaeger. O serviço continua `vereda-assistant`. Uma pergunta que chega ao modelo gera um trace com:
+
+| Span | O que registra |
+|---|---|
+| `ask` (raiz) | `app.tenant_id`, `app.employee_id`, `app.origin` (`exact_cache`, `semantic_cache` ou `model`) |
+| `cache` | consulta ao cache exato e, se preciso, ao semântico |
+| `busca` | trechos recuperados da empresa |
+| `chamada ao modelo` | `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens` |
+
+Em **production** o trace não leva a pergunta, as mensagens enviadas ao modelo nem a resposta. Em **development** o span da chamada leva `app.messages` com as mensagens (system e user), inclusive a data e a hora atuais; a raiz pode levar `app.question` e `app.answer`.
+
+CPF (`\d{3}\.\d{3}\.\d{3}-\d{2}`) e salário no formato `4.850,00` são redigidos na aplicação, em todo atributo, e de novo no Collector (`otel/collector.yaml`) antes de chegarem ao Jaeger. A redação vale nos dois ambientes.
 
 ## Gate e CI
 
