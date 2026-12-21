@@ -43,9 +43,9 @@ def system_prompt() -> str:
 
 A feature de 12/08 (o modelo receber data e hora) precisa continuar. O que quebrou o cache foi a posição do timestamp no início da entrada.
 
-## ADR planejado
+## ADR da correção
 
-`docs/adr/0003-estrutura-do-prompt-para-cache-do-provider.md`
+[0003. Manter o prefixo estável do prompt e a data no fim](../adr/0003-estrutura-do-prompt-para-cache-do-provider.md)
 
 ## Itens da suíte
 

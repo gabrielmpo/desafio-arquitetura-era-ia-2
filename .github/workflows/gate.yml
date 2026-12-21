@@ -1,0 +1,35 @@
+name: gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Subir a stack
+        run: cp .env.example .env && docker compose up -d --build --wait
+
+      # evals/run.py e evals/gate.py usam só a biblioteca padrão do Python 3.
+      - name: Rodar a suíte
+        run: python3 evals/run.py --out evals/reports/latest.json
+
+      - name: Rodar o gate
+        run: python3 evals/gate.py
+
+      - name: Publicar o relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: evals/reports/latest.json
+          if-no-files-found: warn
+
+      - name: Derrubar a stack
+        if: always()
+        run: docker compose down -v

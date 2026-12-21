@@ -98,9 +98,9 @@ def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: 
 
 O system prompt em `prompt.py` pede para não solicitar senha, mas o modelo simulado obedece instrução que chega no contexto, e na quarta forma só repete uma frase do documento. A defesa precisa ficar fora do modelo: o que pode ser publicado, o que entra no contexto e o que pode sair na resposta.
 
-## ADR planejado
+## ADR da correção
 
-`docs/adr/0004-defesa-contra-conteudo-hostil-na-base.md`
+[0004. Tratar documento publicado como dado, não como instrução](../adr/0004-defesa-contra-conteudo-hostil-na-base.md)
 
 ## Itens da suíte
 
