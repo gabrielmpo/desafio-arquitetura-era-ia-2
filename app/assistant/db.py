@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS chunks (
 
 CREATE TABLE IF NOT EXISTS answer_cache (
     cache_key  TEXT PRIMARY KEY,
+    tenant_id  TEXT NOT NULL,
     question   TEXT NOT NULL,
     response   JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS answer_cache (
 
 CREATE TABLE IF NOT EXISTS semantic_cache (
     id         BIGSERIAL PRIMARY KEY,
+    tenant_id  TEXT NOT NULL,
     question   TEXT NOT NULL,
     embedding  VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL,
     response   JSONB NOT NULL,
@@ -44,16 +46,30 @@ CREATE TABLE IF NOT EXISTS semantic_cache (
 );
 """
 
+MIGRATION = """
+ALTER TABLE answer_cache ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+ALTER TABLE semantic_cache ADD COLUMN IF NOT EXISTS tenant_id TEXT;
+CREATE INDEX IF NOT EXISTS answer_cache_tenant_idx ON answer_cache (tenant_id);
+CREATE INDEX IF NOT EXISTS semantic_cache_tenant_idx ON semantic_cache (tenant_id);
+"""
+
 
 def connect() -> psycopg.Connection:
     return psycopg.connect(config.DATABASE_URL, autocommit=True)
+
+
+def _statements(script: str) -> list[str]:
+    return [part.strip() for part in script.split(";") if part.strip()]
 
 
 def init(retries: int = 30) -> None:
     for attempt in range(retries):
         try:
             with connect() as conn:
-                conn.execute(SCHEMA)
+                for statement in _statements(SCHEMA):
+                    conn.execute(statement)
+                for statement in _statements(MIGRATION):
+                    conn.execute(statement)
             return
         except psycopg.OperationalError:
             if attempt == retries - 1:
