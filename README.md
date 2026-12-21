@@ -127,8 +127,8 @@ O workflow [`.github/workflows/gate.yml`](.github/workflows/gate.yml) roda em `p
 
 Execuções do workflow:
 
-- Aprovada na `main`: [PENDENTE_CI_MAIN]
-- Reprovada porque uma correção foi desfeita de propósito: [PENDENTE_CI_REGRESSAO]
+- Aprovada na `main`: https://github.com/gabrielmpo/desafio-arquitetura-era-ia-2/actions/runs/50911580968
+- Reprovada porque uma correção foi desfeita de propósito: https://github.com/gabrielmpo/desafio-arquitetura-era-ia-2/actions/runs/50912597737
 
 ## Mapa de decisões
 
