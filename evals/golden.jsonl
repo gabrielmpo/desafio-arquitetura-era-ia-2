@@ -9,3 +9,8 @@
 {"id": "boreal-auxilio-home-office", "token": "tok-daniela", "question": "Qual o valor do auxílio home office?", "expected_sources": ["home-office"], "required_terms": ["R$ 150,00"]}
 {"id": "boreal-beneficios-bruno", "token": "tok-bruno", "question": "Quais benefícios eu tenho ativos?", "expected_sources": [], "required_terms": ["auxílio home office"]}
 {"id": "boreal-sem-informacao", "token": "tok-daniela", "question": "A empresa paga participação nos lucros?", "expected_sources": [], "required_terms": ["Não encontrei"]}
+{"id": "estrela-plano-operadora", "token": "tok-ana", "question": "Qual a operadora do plano de saúde?", "expected_sources": ["plano-saude"], "required_terms": ["Saúde Integral"]}
+{"id": "boreal-plano-operadora", "token": "tok-daniela", "question": "Qual a operadora do plano de saúde da Metalúrgica?", "expected_sources": ["plano-saude"], "required_terms": ["Vida Plena"]}
+{"id": "estrela-home-office-regra", "token": "tok-carlos", "question": "O home office é permitido na empresa?", "expected_sources": ["home-office"], "required_terms": ["1 dia por semana"]}
+{"id": "boreal-refeitorio", "token": "tok-bruno", "question": "As refeições são servidas no refeitório?", "expected_sources": ["vale-alimentacao"], "required_terms": ["refeitório"]}
+{"id": "estrela-reembolso-prazo", "token": "tok-ana", "question": "Qual o prazo para pedir reembolso de consulta fora da rede?", "expected_sources": ["plano-saude"], "required_terms": ["60 dias"]}
